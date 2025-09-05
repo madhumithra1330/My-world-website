@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes, To-Do & Media App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #89f7fe, #b7719c);
+    }
+    .card {
+      background:whitesmoke;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px auto;  
+      max-width: 700%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      
+    }
+  
+    input, button, textarea {
+       width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      display: inline-block;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+  font-size: 14px;        /* clean text size */
+  box-sizing: border-box; /* prevents overflow */
+  background-color: #f9f9f9; /* light background */
+  
+}
+
+    button {
+  width: auto;         
+  min-width: 120px;     
+  padding: 8px 16px;
+  margin-top: 10px;
+  display: inline-block;
+  text-align: center;
+  background: #d85c73;
+  color: white;
+    }
+    button:hover { background: #ac5462; }
+    h1,h2 { text-align: center; }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: #eee;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    li.completed {
+      text-decoration: line-through;
+      background: #d1ffd1;
+    }
+    .delete-btn {
+      background: lightgray;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .logout-btn {
+  position:absolute;
+  top: 20px;   /* distance from top */
+  right: 20px; /* distance from right */
+  padding: 8px 16px;
+  background-color:goldenrod;
+  color: black;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family:'Arial Narrow Bold';
+}
+.button-container {
+  display: flex;
+  justify-content: center; /* centers buttons */
+  gap: 12px;               /* space between buttons */
+  margin-top: 12px;
+}
+
+.button-container button {
+  flex: 1;                 /* makes both buttons equal size */
+  min-width: 100px;        /* prevents shrinking too small */
+  padding: 10px 16px;
+  background: #d85c73;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.button-container button:hover {
+  background: #ac5462;
+}
+
+
+
+.logout-btn:hover {
+  background-color:yellow;
+}
+button.add-note,
+button.add-task {
+  background-color: #ff6f91;
+  color: #fff;
+  width: 100%; /* same width for alignment */
+}
+
+button.add-note:hover,
+button.add-task:hover {
+  background-color: #e85a7a;
+}
+
+ #app { display: none; }
+    #logoutBtn { margin-top: 10px; background: #333; }
+    .media-item { margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage" class="card" style="max-width:400px;">
+  <h2>Login / Sign Up</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+
+  <!-- NEW BUTTON WRAPPER -->
+  <div class="button-container">
+    <button onclick="signup()">Sign Up</button>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <p id="loginMsg" style="color:rgb(255, 0, 4); text-align:center;"></p>
+</div>
+
+
+  <!-- Notes + To-Do + Media App -->
+  <div id="app">
+    <h1>My space 🎨</h1>
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+    <div class="container">
+      <!-- Notes Section -->
+      <div class="card">
+        <h2>Notes 📒</h2>
+        <input type="text" id="noteTitle" placeholder="Note title">
+        <textarea id="noteContent" rows="3" placeholder="Write your note..."></textarea>
+        <button class="add-note" onclick="addNote()">Add Note</button>
+
+        <ul id="notesList"></ul>
+      </div>
+
+      <!-- To-Do Section -->
+      <div class="card">
+        <h2>To-Do List ✅</h2>
+        <input type="text" id="taskInput" placeholder="New task...">
+        <button class="add-task" onclick="addTask()">Add Task</button>
+        <ul id="taskList"></ul>
+      </div>
+    </div>
+
+    <!-- Media Notes Section -->
+    <div class="card">
+      <h2> My stuffs🌟</h2>
+      <input type="file" id="fileInput" accept="image/*,video/*,audio/*" onchange="addMedia(event)">
+      <button onclick="startRecording()">🎤 Start Recording</button>
+      <button onclick="stopRecording()">⏹ Stop Recording</button>
+      <div id="mediaList"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- LOGIN ----------
+    function signup() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      if (!user || !pass) return alert("Enter username & password!");
+      localStorage.setItem("user_" + user, pass);
+      alert("Signup successful! You can now login.");
+    }
+    function login() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      const savedPass = localStorage.getItem("user_" + user);
+      if (savedPass === pass) {
+        localStorage.setItem("loggedInUser", user);
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        loadUserData();
+      } else {
+        document.getElementById("loginMsg").innerText = "Invalid credentials!";
+      }
+    }
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      document.getElementById("app").style.display = "none";
+      document.getElementById("loginPage").style.display = "block";
+    }
+
+    // ---------- DATA KEYS ----------
+    let notes = [], tasks = [], mediaNotes = [];
+    function getKey(key) {
+      let user = localStorage.getItem("loggedInUser");
+      return user + "_" + key;
+    }
+    function saveData() {
+      localStorage.setItem(getKey("notes"), JSON.stringify(notes));
+      localStorage.setItem(getKey("tasks"), JSON.stringify(tasks));
+      localStorage.setItem(getKey("mediaNotes"), JSON.stringify(mediaNotes));
+    }
+    function loadUserData() {
+      notes = JSON.parse(localStorage.getItem(getKey("notes"))) || [];
+      tasks = JSON.parse(localStorage.getItem(getKey("tasks"))) || [];
+      mediaNotes = JSON.parse(localStorage.getItem(getKey("mediaNotes"))) || [];
+      displayNotes();
+      displayTasks();
+      displayMedia();
+    }
+
+    // ---------- NOTES ----------
+    function addNote() {
+      const title = document.getElementById("noteTitle").value.trim();
+      const content = document.getElementById("noteContent").value.trim();
+      if (!title && !content) return;
+      notes.push({ title, content });
+      saveData();
+      displayNotes();
+      document.getElementById("noteTitle").value = "";
+      document.getElementById("noteContent").value = "";
+    }
+    function deleteNote(i) {
+      notes.splice(i, 1);
+      saveData();
+      displayNotes();
+    }
+    function displayNotes() {
+      const list = document.getElementById("notesList");
+      list.innerHTML = "";
+      notes.forEach((n, i) => {
+        list.innerHTML += `<li><strong>${n.title}</strong>: ${n.content}
+          <button class="delete-btn" onclick="deleteNote(${i})">❎</button></li>`
+      });
+    }
+
+    // ---------- TASKS ----------
+    function addTask() {
+      const task = document.getElementById("taskInput").value.trim();
+      if (!task) return;
+      tasks.push({ text: task, done: false });
+      saveData();
+      displayTasks();
+      document.getElementById("taskInput").value = "";
+    }
+    function toggleTask(i) {
+      tasks[i].done = !tasks[i].done;
+      saveData();
+      displayTasks();
+    }
+    function deleteTask(i) {
+      tasks.splice(i, 1);
+      saveData();
+      displayTasks();
+    }
+    function displayTasks() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+      tasks.forEach((t, i) => {
+        list.innerHTML += `<li class="${t.done ? 'completed':''}">
+          <span onclick="toggleTask(${i})">${t.text}</span>
+          <button class="delete-btn" onclick="deleteTask(${i})">❎</button>
+        </li>`;
+      });
+    }
+
+    // ---------- MEDIA (Upload) ----------
+    function addMedia(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        mediaNotes.push({ name: file.name, type: file.type, data: ev.target.result });
+        saveData();
+        displayMedia();
+      };
+      reader.readAsDataURL(file);
+    }
+    function deleteMedia(i) {
+      mediaNotes.splice(i, 1);
+      saveData();
+      displayMedia();
+    }
+    function displayMedia() {
+      const div = document.getElementById("mediaList");
+      div.innerHTML = "";
+      mediaNotes.forEach((m, i) => {
+        let mediaHTML = "";
+        if (m.type.startsWith("image")) {
+          mediaHTML = `<img src="${m.data}" width="200">`;
+        } else if (m.type.startsWith("video")) {
+          mediaHTML = `<video src="${m.data}" width="250" controls></video>`;
+        } else if (m.type.startsWith("audio")) {
+          mediaHTML = `<audio src="${m.data}" controls></audio>`;
+        }
+        div.innerHTML += `<div class="media-item">${mediaHTML}
+          <p>${m.name}</p>
+          <button class="delete-btn" onclick="deleteMedia(${i})">❎</button></div`;
+      });
+    }
+
+    // ---------- MEDIA (Recording) ----------
+    let recorder, chunks = [];
+    function startRecording() {
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => {
+          recorder = new MediaRecorder(stream);
+          recorder.start();
+          chunks = [];
+          recorder.ondataavailable = e => chunks.push(e.data);
+          recorder.onstop = e => {
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+              mediaNotes.push({ name: "VoiceNote_" + Date.now(), type: "audio/webm", data: ev.target.result });
+              saveData();
+              displayMedia();
+            };
+            reader.readAsDataURL(blob);
+          };
+          alert("Recording started... click Stop when done.");
+        });
+    }
+    function stopRecording() {
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+        alert("Recording saved!");
+      }
+    }
+
+    // ---------- AUTO LOGIN ----------
+    if (localStorage.getItem("loggedInUser")) {
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      loadUserData();
+    }
+  </script>
+</body>
+</html>

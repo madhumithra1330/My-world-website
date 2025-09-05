@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cute Quiz Game</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: url('https://t3.ftcdn.net/jpg/02/64/45/14/360_F_264451404_s4Dhf0mQZdg1N4Gx9RrwfnIIjBiZQ459.jpg') no-repeat center/cover;
+    display: flex;
+    height: 100vh;
+    align-items: center;
+    justify-content: center;
+  }
+  .quiz-box {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 50px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 320px;
+  }
+  h2 { color: hsl(180, 7%, 3%); }
+  button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #a8d0d5;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover { background: #6d9ed5; }
+</style>
+</head>
+<body>
+<div class="quiz-box">
+  <h2 id="question">Loading...</h2>
+  <button onclick="checkAnswer(0)" id="btn0"></button>
+  <button onclick="checkAnswer(1)" id="btn1"></button>
+  <button onclick="checkAnswer(2)" id="btn2"></button>
+  <button onclick="checkAnswer(3)" id="btn3"></button>
+  <p id="score"></p>
+</div>
+
+<script>
+let questions = [];
+let current = 0, score = 0;
+
+// Load questions.json
+fetch("questions.json")
+  .then(res => res.json())
+  .then(data => {
+    questions = data;
+    loadQuestion();
+  });
+
+function loadQuestion() {
+  let q = questions[current];
+  document.getElementById('question').innerText = q.question;
+  q.options.forEach((opt, i) => {
+    document.getElementById('btn'+i).innerText = opt;
+  });
+  document.getElementById('score').innerText = `Score: ${score}`;
+}
+
+function checkAnswer(i) {
+  if (questions[current].options[i] === questions[current].answer) {
+    score++;
+  }
+  current++;
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    document.querySelector('.quiz-box').innerHTML = `
+      <h2>Final Score: ${score}/${questions.length}</h2>
+      <button onclick="restart()">Restart</button>`;
+  }
+}
+
+function restart() {
+  // Reset variables
+  current = 0;
+  score = 0;
+
+  // Rebuild original quiz layout
+  document.querySelector('.quiz-box').innerHTML = `
+    <h2 id="question">Question text</h2>
+    <button onclick="checkAnswer(0)" id="btn0"></button>
+    <button onclick="checkAnswer(1)" id="btn1"></button>
+    <button onclick="checkAnswer(2)" id="btn2"></button>
+    <button onclick="checkAnswer(3)" id="btn3"></button>
+    <p id="score"></p>
+  `;
+
+  // Load first question again
+  loadQuestion();
+}
+</script>
